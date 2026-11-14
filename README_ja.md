@@ -35,6 +35,10 @@
 
 [![My Skills](https://skillicons.dev/icons?i=php,kali)](https://skillicons.dev)
 
+## 競技プログラミング
+
+[![AtCoder](https://img.shields.io/endpoint?url=https%3A%2F%2Fatcoder-badges.vercel.app%2Fapi%2Fatcoder%2Fjson%2Fkankankanda)](https://atcoder.jp/users/kankankanda)
+
 ## GitHub 統計
 
 <p align="center">

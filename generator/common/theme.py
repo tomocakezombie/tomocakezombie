@@ -56,7 +56,7 @@ THEMES = {
 
 # カードごとの色。Svg.palette にキーを入れると、その画像でだけ THEMES の同じキーを上書きする
 #   btn_fill と btn_arrow は右下の矢印の丸の面と矢印の色。無ければ tile と accent を使う
-#   game    ゲーム版のポートフォリオ。サイトの紺・青・水色・黄から作る
+#   game    ゲーム版のポートフォリオ。サイトの紺・青・水色から作る
 #   simple  シンプル版のポートフォリオ。サイトの白黒から作る
 #   skills  技術・研究・実績のカード。灰色寄りの青
 #   atcoder AtCoder のカード。薄い灰色で、レートの色は線や点だけに使う
@@ -64,10 +64,10 @@ TILE_PALETTES = {
     "game": {
         "light": {"tile": "#e8f3fa", "tile_mark": "#d8e9f4",
                   "t1": "#1b2a4a", "t2": "#2b3d61", "t3": "#4a5d7e", "accent_ink": "#1d6f99",
-                  "accent": "#1b2a4a", "btn_fill": "#1b2a4a", "btn_arrow": "#ffd84a"},
+                  "accent": "#1b2a4a"},
         "dark": {"tile": "#1b2a4a", "tile_mark": "#22345a",
                  "t1": "#f4fbff", "t2": "#d5e4f0", "t3": "#a6b8cf", "accent_ink": "#51b9e3",
-                 "accent": "#51b9e3", "btn_fill": "#1b2a4a", "btn_arrow": "#ffd84a"},
+                 "accent": "#51b9e3"},
     },
     "simple": {
         "light": {"tile": "#f5f5f5", "tile_mark": "#e5e5e5",

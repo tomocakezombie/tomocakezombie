@@ -138,11 +138,12 @@ header を例に、1 枚の画像ができるまで。
 | 1 | ヘッダー（名前を大きく、背景に Security・KKI） | SVG |
 | 2 | リンクのタイル 3 枚（学内掲示板の記事・ゲーム版・シンプル版） | SVG を `<a>` で包む |
 | 3 | 研究のカード（`RESEARCH`。題目と 2 段落、背景に Attack Graph） | SVG |
-| 4 | 攻撃グラフ（`<details>` で折りたたみ）と説明 2 文 | SVG と Markdown |
-| 5 | 実績のカード（`ACHIEVEMENTS`。背景に RECORD） | SVG |
-| 6 | 技術のカード 6 枚（`SKILLS · …`。3 列 × 2 段） | SVG（1 枚 1 画像） |
-| 7 | AtCoder のカード（`ATCODER`。背景に AtCoder） | SVG を `<a>` で包む |
-| 8 | アクセスカウンター | 外部の画像 |
+| 4 | 実績のカード（`ACHIEVEMENTS`。背景に RECORD） | SVG |
+| 5 | 技術のカード 6 枚（`SKILLS · …`。3 列 × 2 段） | SVG（1 枚 1 画像） |
+| 6 | AtCoder のカード（`ATCODER`。背景に AtCoder） | SVG を `<a>` で包む |
+| 7 | アクセスカウンター | 外部の画像 |
+
+攻撃グラフ（`images/graph.py`）は今は README に載せていない。生成は続けており、カードの形に作り直してから戻す。
 
 リンクは 4 つ：学内掲示板の記事（`https://tomocakezombie.github.io/blog/post/campus-bulletin-board/`）、ゲーム版（`https://tomocakezombie.github.io/`）、シンプル版（`https://portfolio.tomocakezombie.workers.dev/`）、AtCoder のプロフィール（`https://atcoder.jp/users/kankankanda`）。
 
@@ -187,7 +188,7 @@ Markdown の注意：
 
 - 学内掲示板：題「学内掲示板」、説明「公開後に受けた攻撃と、それに合わせて重ねた防御機構の記事」、下の行「Python / PHP / JavaScript」、右下「記事を読む」。
 - ゲーム版・シンプル版：題と説明は置かず、ラベルを Jost 600・32px にして見出しにする（`HEADING`）。「PORTFOLIO ·」はラベルの色、「GAME」「SIMPLE」は題の色。下に URL、右下に矢印の丸。
-- ゲーム版の右下の丸は、ライトは紺の丸に黄の矢印、ダークは水色の枠に黄の矢印。黄はここだけ。
+- 右下の矢印の丸は、どのタイルも同じ形（カードと同じ色の面に、`accent` の枠と矢印）。
 - ドット文字は `PIXEL_FONT` に 5×7 マスで持つ。色は外側の `<g class="tmark">` から受け継ぐ。
 - 画像の中のリンクは押せないので、画像全体を `<a>` で包む。GitHub の変換では `<a>` が残り（`rel="nofollow"` が付く）、画像は `<themed-picture>` に包まれる。
 
@@ -255,7 +256,7 @@ Markdown の注意：
 
 ヘッダー（`header`）：技術のカードの `tile`・`tile_mark`・`t1`・`accent_ink` を使い、名前の下の線 `accent` は `THEMES` の緑（`#00754a`／`#4fb88a`）のまま。
 
-ゲーム版（`game`）：サイトの紺 `#1b2a4a`・青 `#1d6f99`・水色 `#51b9e3`・黄 `#ffd84a` から。
+ゲーム版（`game`）：サイトの紺 `#1b2a4a`・青 `#1d6f99`・水色 `#51b9e3` から。
 
 | 役割 | ライト | ダーク |
 |---|---|---|
@@ -265,7 +266,7 @@ Markdown の注意：
 | 本文 `t2` | `#2b3d61` | `#d5e4f0` |
 | 補足 `t3` | `#4a5d7e` | `#a6b8cf` |
 | ラベル `accent_ink` | `#1d6f99` | `#51b9e3` |
-| 丸の枠 `accent`／丸の面 `btn_fill`／矢印 `btn_arrow` | `#1b2a4a`／`#1b2a4a`／`#ffd84a` | `#51b9e3`／`#1b2a4a`／`#ffd84a` |
+| 丸の枠と矢印 `accent` | `#1b2a4a` | `#51b9e3` |
 
 - ライトの面は、サイトの淡い水色 `#f4fbff` だと GitHub の白との比が 1.04 でほとんど見えないので、`#e8f3fa`（1.13）にした。
 

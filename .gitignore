@@ -1,0 +1,16 @@
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+
+generator/fonts/*.ttf
+generator/fonts/*.otf
+
+# 確認用の出力
+generator/out/
+
+# macOS
+.DS_Store
+
+# 手元だけのメモ（公開しない）
+docs/MEMO.md

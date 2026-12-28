@@ -15,10 +15,12 @@ tomocakezombie/
 ├── generator/           生成プログラム
 │   ├── build.py         入口
 │   ├── preview.py       確認ページを作る
+│   ├── fetch_fonts.sh   フォントを取得する
 │   ├── common/          全画像で共通の道具
 │   ├── images/          画像 1 種類 = 1 ファイル
 │   ├── fonts/           OFL-*.txt だけコミット。ttf は .gitignore で除外
 │   └── out/             確認用の出力。コミットしない
+├── .github/workflows/   AtCoder のカードを毎週更新する
 ├── docs/NOTES.md        このファイル
 ├── pyproject.toml       依存は fontTools だけ。版は uv.lock で固定
 ├── uv.lock
@@ -30,14 +32,7 @@ tomocakezombie/
 ttf は大きいので git に入れない。初回だけ `generator/fonts/` に置く。どれも SIL Open Font License 1.1。
 
 ```sh
-G=https://raw.githubusercontent.com/google/fonts
-curl -L -o 'generator/fonts/NotoSansJP[wght].ttf' \
-  'https://github.com/google/fonts/raw/main/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf'
-curl -L -o 'generator/fonts/Jost[wght].ttf' \
-  "$G/2aa2768a1ab6a957bc7a6623038282a862777038/ofl/jost/Jost%5Bwght%5D.ttf"
-curl -L -o 'generator/fonts/JetBrainsMono[wght].ttf' \
-  "$G/5b2a790a0441798066e4271b1052c4aa2237eeee/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf"
-shasum -a 256 generator/fonts/*.ttf   # 下の表の sha256 と一致することを確かめる
+generator/fetch_fonts.sh   # 取得して、下の表の sha256 と一致することも確かめる
 ```
 
 | 書体 | 使う場所 | ファイル | sha256 |
@@ -46,10 +41,10 @@ shasum -a 256 generator/fonts/*.ttf   # 下の表の sha256 と一致するこ�
 | Jost | 英字だけの文字列（ヘッダーの名前・英字ラベル・背景の語・AtCoder のレートの数字） | `Jost[wght].ttf`（134,996 バイト） | `6343b70971000b04c5d401c96ae08ce371086135e999d5e1e1413039c0213076` |
 | JetBrains Mono | シンプル版のタイルの背景の語（`$ whoami`） | `JetBrainsMono[wght].ttf`（187,208 バイト） | `48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda` |
 
-- Jost と JetBrains Mono の URL は google/fonts の commit に固定している。
+- 取得元は google/fonts の commit に固定している。
+  - Noto Sans JP：`66a36c8c94b1a5d992ee4e7f392fccfe4945767c`
   - Jost：`2aa2768a1ab6a957bc7a6623038282a862777038`
   - JetBrains Mono：`5b2a790a0441798066e4271b1052c4aa2237eeee`
-- Noto Sans JP の URL は main を指している。sha256 は手元で使っているファイルの値。
 - ライセンス文は `generator/fonts/OFL-NotoSansJP.txt`・`OFL-Jost.txt`・`OFL-JetBrainsMono.txt`。Jost と JetBrains Mono のものは、上と同じ commit の `ofl/<書体>/OFL.txt` から取得した。
 
 | ファイル | sha256 |
@@ -197,14 +192,14 @@ Markdown の注意：
 - 全幅 840px。高さは文章の量で決まる（今は 514px）。技術のカードと同じ色。
 - `RESEARCH` → 題目（28px・太字）→ 説明文 2 段落（21px、行の高さ 38px、段落の間 14px）。
 - 改行の位置は、文章を変えずに本文の大きさと段落ごとの字間（`PARA_TRACKING`）で調整している。1〜2 字と句読点だけが行頭に来る行が無いようにした。
-  - 1 段落目は字間 +1.05px（1 行 34 字）、2 段落目は -0.42px（1 行 36 字）。両端揃えなので行の幅はどちらも 760px にそろう。
-  - 改行の位置が変わらない範囲は、1 段落目 0.75〜1.35px、2 段落目 -0.455〜-0.385px。文章を変えたら選び直す。
+  - 1 段落目は字間 +1.05px（1 行 34 字）、2 段落目も +1.05px（1 行 34 字）。両端揃えなので行の幅はどちらも 760px にそろう。
+  - 改行の位置が変わらない範囲は、どちらの段落も 0.75〜1.35px。文章を変えたら選び直す。
 - 画像の中の文字は選択・検索できないので、alt に全文を入れる。
 - 文章に、未発表の数値や学内システムの構成（ホスト名・役割・経路）を書かない。
 
 ### 実績のカード
 
-- 全幅 840×470。メニュー表のように、項目と結果を点線でつなぐ。
+- 全幅 840×520。資格・研修は新しい順。メニュー表のように、項目と結果を点線でつなぐ。
 - `ACHIEVEMENTS` → 区分（20px 太字）→ 1 行ずつ、項目（24px）・年（18px）・点線・右寄せの結果（24px 太字）。
 - 点線は直径 2.5px の点を 9px おきに並べる（CSS の `.dots`）。行ごとに点の位置がそろうよう、9px の格子に合わせる。
 - 色は技術のカードと同じで、枠は無い。
@@ -368,7 +363,7 @@ README が読み込むのは、片方のテーマで 14 枚、合計約 304 KB�
 - `prefers-reduced-motion: reduce` の人には止まった図を出す。
 
 GitHub での表示
-- GitHub は画像をキャッシュするので、AtCoder の画像は生成し直してコミットしないと数値が変わらない。毎日更新するなら、GitHub Actions で `uv run generator/build.py --no-preview` を回し、`assets/` と `README.md` の変更をコミットする形になる（未実装）。
+- GitHub は画像をキャッシュするので、AtCoder の画像は生成し直してコミットしないと数値が変わらない。`.github/workflows/update-atcoder.yml` が毎週月曜 6:17（日本時間）に作り直し、main にコミットする。Actions の画面から手動でも動かせる。取得に失敗した週は `--strict` により何も書き換えず、前のカードを残す。
 
 ## ライセンス
 

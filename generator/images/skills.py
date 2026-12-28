@@ -15,7 +15,7 @@ SKILLS = [
     ("game", "SKILLS · GAME", "ゲーム制作", "C#", "C#", 110),
     ("frontend", "SKILLS · FRONTEND", "Web フロントエンド", "HTML / CSS / JavaScript", "JS", 110),
     ("backend", "SKILLS · BACKEND", "Web バックエンド", "Python / Django / PHP", "Python", 80),
-    ("security", "SKILLS · SECURITY", "セキュリティ", "MulVAL", "MulVAL", 68),
+    ("security", "SKILLS · SECURITY", "セキュリティ", "攻撃グラフ", "Security", 80),
     ("ops", "SKILLS · OPS", "運用", "Linux", "Linux", 100),
 ]
 COLS = 3

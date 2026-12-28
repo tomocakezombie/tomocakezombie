@@ -1,0 +1,39 @@
+name: AtCoder のカードを更新
+
+on:
+  schedule:
+    - cron: "17 21 * * 0" # 毎週月曜 6:17（日本時間）
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-atcoder
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: Asia/Tokyo # カードに書く取得日を日本時間にする
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: フォントを取得
+        run: generator/fetch_fonts.sh
+      - name: カードを生成
+        run: uv run --locked generator/build.py --only atcoder --strict --no-preview
+      - name: 変更をコミット
+        run: |
+          git add assets README.md
+          if git diff --cached --quiet; then
+            echo "変更なし"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: AtCoder のカードを更新"
+          git push

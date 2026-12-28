@@ -2,9 +2,10 @@
 """プロフィール README 用の SVG を生成する。
 
 リポジトリ直下で実行する:
-    uv run generator/build.py [--offline] [--no-preview] [--only header,tiles]
+    uv run generator/build.py [--offline] [--strict] [--no-preview] [--only header,tiles]
 
   --offline     AtCoder を取得せず仮のデータで描く。プレビューも GitHub の API を使わない
+  --strict      AtCoder を取得できなければ、何も書き出さずに失敗で終わる。自動更新で使う
   --no-preview  preview.html を作らない
   --only        指定した画像だけ作る。名前は IMAGES のキー
 
@@ -85,6 +86,9 @@ def main():
     offline = "--offline" in args
     names = parse_only(args)
     partial = len(names) < len(IMAGES)
+
+    if "--strict" in args and "atcoder" in names and not atcoder.fetch_atcoder(offline)[1]:
+        sys.exit("AtCoder を取得できないため、画像を更新せずに終わります")
 
     svgs = [svg for n in names for svg in IMAGES[n].build_all(offline)]
     alts, ok = write_svgs(svgs)

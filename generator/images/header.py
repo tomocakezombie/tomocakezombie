@@ -6,6 +6,7 @@ from common.theme import LABEL_FONT, LABEL_SPREAD, MARK_FONT, NAME_FONT, SIZE_KI
 
 HEADER_KICKER = "PROFILE"
 HEADER_NAME = "tomocakezombie"
+HEADER_ALT = {"ja": f"{HEADER_NAME} のプロフィール。", "en": f"{HEADER_NAME}'s profile."}
 HEADER_H = 230   # カードの高さ
 HEADER_PAD = 40  # 名前が左右この余白より外に出ると警告する
 
@@ -13,9 +14,9 @@ HEADER_PAD = 40  # 名前が左右この余白より外に出ると警告する
 HEADER_MARKS = [("Security", 150, "左下"), ("KKI", 170, "右上")]
 
 
-def build() -> Svg:
+def build(lang: str = "ja") -> Svg:
     """ヘッダーを作る。"""
-    svg = Svg("header", f"{HEADER_NAME} のプロフィール。")
+    svg = Svg("header", HEADER_ALT[lang])
     svg.palette = "header"
     cx = W / 2
     svg.defs.append(f'<clipPath id="chead"><rect x="0" y="0" width="{W}" height="{HEADER_H}" rx="8"/></clipPath>')
@@ -46,9 +47,9 @@ def build() -> Svg:
     return svg
 
 
-def build_all(offline: bool = False) -> list[Svg]:
+def build_all(offline: bool = False, lang: str = "ja") -> list[Svg]:
     """このファイルが作る画像をすべて返す。"""
-    return [build()]
+    return [build(lang)]
 
 
 if __name__ == "__main__":

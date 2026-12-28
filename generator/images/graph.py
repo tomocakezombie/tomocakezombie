@@ -168,8 +168,10 @@ def build() -> Svg:
     return svg
 
 
-def build_all(offline: bool = False) -> list[Svg]:
-    """このファイルが作る画像をすべて返す。"""
+def build_all(offline: bool = False, lang: str = "ja") -> list[Svg]:
+    """このファイルが作る画像をすべて返す。英語版はまだ無いので空を返す。"""
+    if lang != "ja":
+        return []
     return [build()]
 
 

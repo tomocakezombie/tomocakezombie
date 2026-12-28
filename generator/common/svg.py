@@ -9,7 +9,7 @@ import sys
 from xml.sax.saxutils import escape
 
 from common.font import Q, font, report_missing
-from common.paths import ASSETS
+from common.paths import ASSETS_DIRS
 from common.text import adv_px, baseline_for_center, ink_box, measure, wrap
 from common.theme import ANIM_CSS, THEMES, W, theme_colors, theme_css
 
@@ -116,8 +116,12 @@ class Svg:
         return w
 
     def paragraph(self, s: str, x: float, top: float, width: float, size: float, wght: int = 400,
-                  cls: str = "t2", lh: float | None = None, family: str = "sans", tracking: float = 0) -> float:
-        """文字列を width で折り返して置き、次の行の top を返す。最終行以外は両端揃えにする。"""
+                  cls: str = "t2", lh: float | None = None, family: str = "sans", tracking: float = 0,
+                  justify: bool = True) -> float:
+        """文字列を width で折り返して置き、次の行の top を返す。
+
+        justify が真なら、最終行以外を両端揃えにする。英文は偽にして左揃えにする。
+        """
         lh = lh or size * 1.75
         y = top
         lines = wrap(s, width, size, wght, family, tracking)
@@ -126,7 +130,7 @@ class Svg:
             widths = [measure(t, size, wght, family=family) + tracking * len(t) for t in toks]
             natural = sum(widths)
             gap_extra = 0.0
-            if not last and len(toks) > 1:
+            if justify and not last and len(toks) > 1:
                 gap_extra = (width - natural) / (len(toks) - 1)
                 if gap_extra > size * 0.3 or gap_extra < 0:  # 詰めすぎ・空きすぎになるなら揃えない
                     gap_extra = 0.0
@@ -173,12 +177,13 @@ class Svg:
         )
 
 
-def write_svgs(svgs: list[Svg]) -> tuple[dict[str, str], bool]:
-    """Svg をライトとダークの 2 枚ずつ assets/ に書き出し、サイズと警告を表示する。
+def write_svgs(svgs: list[Svg], lang: str = "ja") -> tuple[dict[str, str], bool]:
+    """Svg をライトとダークの 2 枚ずつ、言語ごとの置き場所に書き出し、サイズと警告を表示する。
 
     戻り値は、画像の名前から読み上げ文への辞書と、警告が無ければ True。
     """
-    ASSETS.mkdir(parents=True, exist_ok=True)
+    out = ASSETS_DIRS[lang]
+    out.mkdir(parents=True, exist_ok=True)
     print(f"{'file':<32}{'size':>9}  glyphs  uses")
     ok = True
     alts = {}
@@ -186,7 +191,7 @@ def write_svgs(svgs: list[Svg]) -> tuple[dict[str, str], bool]:
         alts[svg.name] = svg.aria
         for theme in THEMES:
             data = svg.render(theme_colors(theme, svg.palette)).encode("utf-8")
-            path = ASSETS / f"{svg.name}-{theme}.svg"
+            path = out / f"{svg.name}-{theme}.svg"
             path.write_bytes(data)
             print(f"{path.name:<32}{len(data) / 1024:>7.1f}KB  {len(svg.glyph_d):>6}  {svg.uses:>4}")
         for w in svg.warnings:
@@ -198,10 +203,11 @@ def write_svgs(svgs: list[Svg]) -> tuple[dict[str, str], bool]:
 
 
 def run_alone(build_all) -> None:
-    """images/*.py を単体で実行したときに、その画像だけを assets/ に書き出す。
+    """images/*.py を単体で実行したときに、その画像だけを全部の言語で書き出す。
 
     generator/ で uv run python -m images.header のように実行する。--offline を付けると
     AtCoder を取得しない。alt の同期と preview.html の作成は build.py が行う。
     """
-    _, ok = write_svgs(build_all(offline="--offline" in sys.argv[1:]))
+    offline = "--offline" in sys.argv[1:]
+    ok = all([write_svgs(build_all(offline, lang), lang)[1] for lang in ASSETS_DIRS])
     sys.exit(0 if ok else 1)

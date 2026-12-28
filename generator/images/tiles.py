@@ -35,6 +35,18 @@ TILES = [
          alt="PORTFOLIO · SIMPLE。シンプル版のポートフォリオ（同じ内容を一覧で読めるサイト）。"
              "portfolio.tomocakezombie.workers.dev。"),
 ]
+# 英語版で差し替える項目。リンク先は日本語なので、そのことも書く
+TILES_EN = {
+    "board": dict(title="Campus Bulletin Board",
+                  desc="The attacks it faced after launch, and the defenses I layered on",
+                  button="Read article (Japanese)",
+                  alt="BLOG · SECURITY. Campus Bulletin Board: an article (in Japanese) on the attacks it faced after "
+                      "launch, and the defenses I layered on. Python / PHP / JavaScript."),
+    "game": dict(alt="PORTFOLIO · GAME. Portfolio as an RPG-style site with my projects, achievements and blog "
+                     "(in Japanese). tomocakezombie.github.io."),
+    "simple": dict(alt="PORTFOLIO · SIMPLE. The same portfolio as a simple list (in Japanese). "
+                       "portfolio.tomocakezombie.workers.dev."),
+}
 MONO_FONT = ("mono", 800)  # 等幅の背景の語の書体と太さ
 HEADING = 32         # 半幅タイルの見出しの大きさ px
 HEADING_CY = 62      # 半幅タイルの見出しの行の中心 y
@@ -157,9 +169,9 @@ def build(spec: dict) -> Svg:
     return svg
 
 
-def build_all(offline: bool = False) -> list[Svg]:
+def build_all(offline: bool = False, lang: str = "ja") -> list[Svg]:
     """このファイルが作る画像をすべて返す。"""
-    return [build(s) for s in TILES]
+    return [build(s if lang == "ja" else {**s, **TILES_EN[s["name"]]}) for s in TILES]
 
 
 if __name__ == "__main__":

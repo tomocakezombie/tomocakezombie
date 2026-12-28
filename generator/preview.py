@@ -4,10 +4,10 @@
 ふつうは build.py の最後に呼ばれる。リポジトリ直下で単独でも動く:
     uv run generator/preview.py [--offline] [--live-counter]
 
-README.md は gh api /markdown で GitHub と同じ HTML に変換する。gh を使えないときや --offline のときは
+README.md と README.en.md は gh api /markdown で GitHub と同じ HTML に変換する。gh を使えないときや --offline のときは
 簡易変換にして、ページの上にその旨を出す。<picture> の <source> は外し、ライト用とダーク用の画像を
 ボタンで切り替える。アクセスカウンターは読み込むたびに数が増えるので、--live-counter を付けない限り
-代わりの枠を出す。URL の # で初期状態を指定できる。例 #dark,sp,open
+代わりの枠を出す。URL の # で初期状態を指定できる。例 #en,dark,sp,open
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from common.paths import PREVIEW as OUT, README, REPO
+from common.paths import PREVIEW as OUT, READMES, REPO
 
 # README の画像のパスは直下から見たものなので、preview.html の場所から見た直下へのパスを前に付ける
 ASSET_PREFIX = Path(os.path.relpath(REPO, OUT.parent)).as_posix() + "/"
@@ -100,6 +100,7 @@ body { margin: 0; padding: 16px 24px 40px; background: #e9ecef; color: #1f2328;
 .cols { display: flex; gap: 24px; align-items: flex-start; margin-top: 16px; }
 /* 表示の切り替え：body の data-theme / data-width に合う枠だけ出す */
 .pane { display: none; }
+body[data-lang=ja] .col.en, body[data-lang=en] .col.ja { display: none; }
 body[data-theme=light][data-width=pc] .pane.light.pc, body[data-theme=light][data-width=sp] .pane.light.sp,
 body[data-theme=dark][data-width=pc] .pane.dark.pc, body[data-theme=dark][data-width=sp] .pane.dark.sp { display: block; }
 /* GitHub のプロフィール欄に似せた外枠 */
@@ -160,21 +161,23 @@ def convert(path: Path, offline: bool) -> tuple[str, str | None]:
 def main(offline: bool = False):
     """preview.html を書き出す。"""
     problems = []
-    if README.exists():
-        body, why = convert(README, offline)
-        if why:
-            problems.append(why)
-    else:
-        body = ""
-        problems.append(f"{README.name} がありません")
+    cols = ""
+    for lang, path in READMES.items():
+        if path.exists():
+            body, why = convert(path, offline)
+            if why and why not in problems:
+                problems.append(why)
+        else:
+            body = ""
+            problems.append(f"{path.name} がありません")
+        panes = "".join(pane(adapt(body, th), th, w, f"tomocakezombie / {path.name}")
+                        for th in ("light", "dark") for w in ("pc", "sp"))
+        cols += f'<div class="col {lang}">{panes}</div>'
     if problems:
         note_cls = "warn"
         note = "簡易変換で表示しています：" + " / ".join(problems) + "。実際の表示と違う場合があります。"
     else:
         note_cls, note = "", "GitHub の Markdown 変換 API（gh api /markdown）で変換した結果です。"
-
-    panes = "".join(pane(adapt(body, th), th, w, f"tomocakezombie / {README.name}")
-                    for th in ("light", "dark") for w in ("pc", "sp"))
 
     now = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
     page = f"""<!DOCTYPE html>
@@ -184,18 +187,19 @@ def main(offline: bool = False):
 <title>README プレビュー</title>
 <style>{CSS}{theme_css("light")}{theme_css("dark")}</style>
 </head>
-<body data-theme="light" data-width="pc">
+<body data-lang="ja" data-theme="light" data-width="pc">
 <div class="top">
-  <h1>README プレビュー（README.md）</h1>
+  <h1>README プレビュー</h1>
   <p class="{note_cls}">{html.escape(note)}（{now} 生成）</p>
-  <p>アクセスカウンターは開くたびに数が増えるため、代わりの枠にしています。URL の # でも指定できます（例：#dark,sp,open）。</p>
+  <p>アクセスカウンターは開くたびに数が増えるため、代わりの枠にしています。URL の # でも指定できます（例：#en,dark,sp,open）。</p>
   <div class="ctrl">
+    <span><button data-k="lang" data-v="ja">日本語</button><button data-k="lang" data-v="en">English</button></span>
     <span><button data-k="theme" data-v="light">ライト</button><button data-k="theme" data-v="dark">ダーク</button></span>
     <span><button data-k="width" data-v="pc">PC 幅（830px）</button><button data-k="width" data-v="sp">スマホ幅（360px）</button></span>
     <span><button id="open">折りたたみを開く</button><button id="close">閉じる</button></span>
   </div>
 </div>
-<div class="cols"><div class="col">{panes}</div></div>
+<div class="cols">{cols}</div>
 <script>
   const b = document.body;
   function sync() {{
@@ -211,6 +215,7 @@ def main(offline: bool = False):
   document.getElementById("close").onclick = () => setAll(false);
   for (const tok of location.hash.slice(1).split(",")) {{
     if (tok === "light" || tok === "dark") b.dataset.theme = tok;
+    else if (tok === "ja" || tok === "en") b.dataset.lang = tok;
     else if (tok === "pc" || tok === "sp") b.dataset.width = tok;
     else if (tok === "open") setAll(true);
   }}

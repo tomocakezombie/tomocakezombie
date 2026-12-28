@@ -18,6 +18,10 @@ SKILLS = [
     ("security", "SKILLS · SECURITY", "セキュリティ", "攻撃グラフ", "Security", 80),
     ("ops", "SKILLS · OPS", "運用", "Linux", "Linux", 100),
 ]
+# 英語版の区分名と、日本語版と違う技術名
+FIELDS_EN = {"app": "App Development", "game": "Game Development", "frontend": "Web Frontend",
+             "backend": "Web Backend", "security": "Security", "ops": "Operations"}
+TECHS_EN = {"security": "Attack graphs"}
 COLS = 3
 CARD_W = W // COLS  # 画像 1 枚の幅。33.33% で並べると PC でほぼ等倍になる
 GAP = 6             # カードの間の隙間。README の段の間と同じ
@@ -29,10 +33,15 @@ SIZE_TECH = 19      # 技術名
 MARK_TOP = 90       # 背景の語の上の端が来てよい一番上の y。区分名の行にかからないようにする
 
 
-def build(i: int) -> Svg:
+def build(i: int, lang: str = "ja") -> Svg:
     """i 番目のカードを作る。"""
     name, label, field, tech, word, size = SKILLS[i]
-    svg = Svg(f"skill-{name}", f"技術。{field}：{tech}。", width=CARD_W)
+    if lang == "ja":
+        aria = f"技術。{field}：{tech}。"
+    else:
+        field, tech = FIELDS_EN[name], TECHS_EN.get(name, tech)
+        aria = f"Skills. {field}: {tech}."
+    svg = Svg(f"skill-{name}", aria, width=CARD_W)
     svg.palette = "skills"
     # 列の位置ごとに外側の透明な余白を変える。左の列は右に 2g/3、中の列は左右に g/3、右の列は左に 2g/3 取ると、
     # 隙間はどこも g になり、見える幅は 3 枚とも同じで、外の端は全幅のカードとそろう
@@ -63,9 +72,9 @@ def build(i: int) -> Svg:
     return svg
 
 
-def build_all(offline: bool = False) -> list[Svg]:
+def build_all(offline: bool = False, lang: str = "ja") -> list[Svg]:
     """このファイルが作る画像をすべて返す。"""
-    return [build(i) for i in range(len(SKILLS))]
+    return [build(i, lang) for i in range(len(SKILLS))]
 
 
 if __name__ == "__main__":

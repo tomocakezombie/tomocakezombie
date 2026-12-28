@@ -1,0 +1,15 @@
+{
+  "header": "tomocakezombie's profile.",
+  "research": "Research: Constructing and Evaluating Attack Graphs in Real Networks. An attack graph maps the paths an attacker could take through a network. Defenders can use it to check systematically which vulnerabilities or settings to fix to cut those paths off. However, the rules used to build attack graphs simplify reality. Because they discard details such as “who performs this action,” they can produce paths that do not exist in practice. In my research, I apply existing proposals for improving these rules to data from a real campus network and compare them. I analyze how the information each rule keeps or discards shifts the results toward false positives or missed attacks.",
+  "list": "Achievements. Certifications & Training: Security Camp 2027 Connect, Threat Class (2027) – Upcoming; Security Camp (National), Class C (2026) – Completed; Registered Information Security Specialist Exam (2025) – Passed; Applied Information Technology Engineer Exam (2024) – Passed. Competitions: Yamanashi Prefectural Police Student CTF (2025) – 1st place; Kanto Region Police Student CTF (2026) – 2nd of 59 teams.",
+  "skill-app": "Skills. App Development: C++.",
+  "skill-game": "Skills. Game Development: C#.",
+  "skill-frontend": "Skills. Web Frontend: HTML / CSS / JavaScript.",
+  "skill-backend": "Skills. Web Backend: Python / Django / PHP.",
+  "skill-security": "Skills. Security: Attack graphs.",
+  "skill-ops": "Skills. Operations: Linux.",
+  "live": "AtCoder (kankankanda). Current rating 481, Brown (400–799). Highest 481, 8 contests. Line chart of the rating from 2026-09-06 to 2026-12-26. Data: atcoder.jp (2026-12-29).",
+  "tile-board": "BLOG · SECURITY. Campus Bulletin Board: an article (in Japanese) on the attacks it faced after launch, and the defenses I layered on. Python / PHP / JavaScript.",
+  "tile-game": "PORTFOLIO · GAME. Portfolio as an RPG-style site with my projects, achievements and blog (in Japanese). tomocakezombie.github.io.",
+  "tile-simple": "PORTFOLIO · SIMPLE. The same portfolio as a simple list (in Japanese). portfolio.tomocakezombie.workers.dev."
+}

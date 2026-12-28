@@ -25,6 +25,7 @@ MARK_GAP = 16            # 背景の語と、右の矢印の丸・上の日付�
 PAD_X = 40               # 左右の余白
 SIZE_RATING = 80         # 現在のレートの数字
 SIZE_INFO = 20           # 色の名前・最高と参加回数
+COLORS_EN = ["Gray", "Brown", "Green", "Cyan", "Blue", "Yellow", "Orange", "Red"]  # 英語版の色の名前
 
 
 def fetch_atcoder(offline: bool) -> tuple[list[tuple[str, int]], bool]:
@@ -55,7 +56,7 @@ def rating_index(r: int) -> int:
     return max(i for i, lo in enumerate(bounds) if r >= lo)
 
 
-def build(offline: bool = False) -> Svg:
+def build(offline: bool = False, lang: str = "ja") -> Svg:
     """カードを作る。offline が真なら取得せず仮のデータで描く。"""
     pts, live = fetch_atcoder(offline)
     cur = pts[-1][1]
@@ -63,12 +64,24 @@ def build(offline: bool = False) -> Svg:
     ci = rating_index(cur)
     lo, cname, _ = THEMES["light"]["atcoder"][ci]
     hi = THEMES["light"]["atcoder"][ci + 1][0] - 1 if ci + 1 < 8 else None
-    rank = f"{cname}（{lo}〜{hi}）" if hi else f"{cname}（{lo}〜）"
     today = dt.date.today().isoformat()
-    note = (f"データ：atcoder.jp（{today} 取得）" if live
-            else "取得に失敗したため、仮のデータを表示しています")
-    aria = (f"AtCoder（{ATCODER_USER}）。現在のレート {cur}、色は{rank}。最高 {best}、参加 {len(pts)} 回。"
-            f"{pts[0][0]} から {pts[-1][0]} までのレート推移の折れ線グラフ。{note}。")
+    if lang == "ja":
+        rank = f"{cname}（{lo}〜{hi}）" if hi else f"{cname}（{lo}〜）"
+        rating_line = f"現在のレート・{rank}"
+        best_line = f"最高 {best}  ・  参加 {len(pts)} 回"
+    else:
+        rank = f"{COLORS_EN[ci]} ({lo}–{hi})" if hi else f"{COLORS_EN[ci]} ({lo}+)"
+        rating_line = f"Rating · {rank}"
+        best_line = f"Highest {best}  ·  {len(pts)} contest{'s' if len(pts) != 1 else ''}"
+    if lang == "ja":
+        note = (f"データ：atcoder.jp（{today} 取得）" if live
+                else "取得に失敗したため、仮のデータを表示しています")
+        aria = (f"AtCoder（{ATCODER_USER}）。現在のレート {cur}、色は{rank}。最高 {best}、参加 {len(pts)} 回。"
+                f"{pts[0][0]} から {pts[-1][0]} までのレート推移の折れ線グラフ。{note}。")
+    else:
+        note = f"Data: atcoder.jp ({today})" if live else "Failed to fetch; showing sample data"
+        aria = (f"AtCoder ({ATCODER_USER}). Current rating {cur}, {rank}. {best_line.replace('  ·  ', ', ')}. "
+                f"Line chart of the rating from {pts[0][0]} to {pts[-1][0]}. {note}.")
     svg = Svg("live", aria)
     svg.palette = "atcoder"
     svg.rating_css = True
@@ -80,8 +93,8 @@ def build(offline: bool = False) -> Svg:
     nfam, nwght = MARK_FONT
     svg.text(str(cur), PAD_X - 3, 186, SIZE_RATING, nwght, "t1", family=nfam)
     svg.add(f'<circle class="rt{ci}" cx="{PAD_X + 6}" cy="216" r="6"/>')
-    svg.text(f"現在のレート・{rank}", PAD_X + 20, 216, SIZE_INFO, 400, "t3", center_y=True)
-    svg.text(f"最高 {best}  ・  参加 {len(pts)} 回", PAD_X, 248, SIZE_INFO, 400, "t3", center_y=True)
+    svg.text(rating_line, PAD_X + 20, 216, SIZE_INFO, 400, "t3", center_y=True)
+    svg.text(best_line, PAD_X, 248, SIZE_INFO, 400, "t3", center_y=True)
 
     # 右：折れ線。背景に色の区分の帯を敷く。x は日付、y は 0 から切りのよい上限までのレート
     gx = 372
@@ -141,9 +154,9 @@ def build(offline: bool = False) -> Svg:
     return svg
 
 
-def build_all(offline: bool = False) -> list[Svg]:
+def build_all(offline: bool = False, lang: str = "ja") -> list[Svg]:
     """このファイルが作る画像をすべて返す。"""
-    return [build(offline)]
+    return [build(offline, lang)]
 
 
 if __name__ == "__main__":

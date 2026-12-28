@@ -1,3 +1,5 @@
+<p align="right"><b>日本語</b> | <a href="README.en.md">English</a></p>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg">
   <img src="assets/header-light.svg" width="840" alt="tomocakezombie のプロフィール。">

@@ -11,7 +11,8 @@ GitHub のプロフィール README を、自作の SVG と Markdown を組み�
 ```
 tomocakezombie/
 ├── README.md            GitHub のプロフィールに出る本体
-├── assets/              生成した SVG と alt.json（コミットする）
+├── README.en.md         英語版
+├── assets/              生成した SVG と alt.json（コミットする）。英語版は assets/en/
 ├── generator/           生成プログラム
 │   ├── build.py         入口
 │   ├── preview.py       確認ページを作る
@@ -82,7 +83,7 @@ build のたびに次のことが起こる。
 
 ### preview.html の見方
 
-上のボタンで、配色（ライト／ダーク）、幅（PC の本文 830px／スマホの画面 360px）、折りたたみの開閉を切り替える。URL の `#` でも指定できる（例：`preview.html#dark,sp,open`）。
+上のボタンで、言語（日本語／English）、配色（ライト／ダーク）、幅（PC の本文 830px／スマホの画面 360px）、折りたたみの開閉を切り替える。URL の `#` でも指定できる（例：`preview.html#en,dark,sp,open`）。
 
 - README は `gh api /markdown` で GitHub と同じ HTML に変換する。gh を使えないときは簡易変換にして、ページの上にその旨を出す。
 - `<picture>` の `<source>` は外し、ライト用とダーク用の画像に差し替えて表示する。GitHub ではサイトのテーマ設定で切り替わる。
@@ -125,6 +126,15 @@ header を例に、1 枚の画像ができるまで。
 - 配置：`images/*.py` の `build()`
 - 色：`common/theme.py` の `THEMES` と `TILE_PALETTES`
 - 英字の書体・ラベルの大きさ：`common/theme.py` の先頭
+
+## 英語版
+
+- `README.en.md` は `README.md` と同じ構成で、`assets/en/` の画像を読む。片方の並びやリンクを変えたら、もう片方も同じように変える。
+- 画像はどちらの言語も同じ `build.py` で作る。英語の文は `images/*.py` の先頭に、日本語の文の近くに置いている（`"en"` のキー、`TILES_EN`、`FIELDS_EN` など）。中身を変えるときは両方直す。
+- 切り替えのリンクは、どちらも一番上の右寄せの行に置く。英語版から日本語版へは、プロフィール（`https://github.com/tomocakezombie`）に戻す。
+- 英文は左揃えにする（`Svg.paragraph` の `justify=False`）。
+- 試験名は IPA の英語表記に合わせた。セキュリティ・キャンプと CTF の名前は公式の英語名を確認できなかったので、自分で訳したもの。
+- 攻撃グラフの英語版はまだ無い。
 
 ## README の構成
 

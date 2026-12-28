@@ -28,7 +28,7 @@ jobs:
         run: uv run --locked generator/build.py --only atcoder --strict --no-preview
       - name: 変更をコミット
         run: |
-          git add assets README.md
+          git add assets README.md README.en.md
           if git diff --cached --quiet; then
             echo "変更なし"
             exit 0
